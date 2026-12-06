@@ -1,0 +1,62 @@
+# Language file - fr_FR - schemas
+CHARSET=UTF-8
+
+ModuleSchemasName = Schémas (Typologies)
+ModuleSchemasDesc = Typologies et schémas de champs dynamiques basés sur llx_schemas et llx_extrafields_schemas
+SchemasDescription = Typologies et schémas de champs dynamiques pour objets Dolibarr
+SchemasDescriptionLong = Gère des schémas JSON standard (#38736 / schemas.cap-rel.fr) via llx_schemas, llx_extrafields_schemas et un stockage normalisé sans limite de colonnes SQL (llx_schemas_value).
+
+SchemasMenu = Schémas & typologies
+SchemasListTitle = Liste des schémas et typologies
+SchemasSetup = Configuration des schémas
+Schema = Schéma
+SchemaUUID = UUID
+SchemaTechnicalName = Nom technique
+SchemaKind = Famille / Type
+SchemasNbFields = Champs
+SchemasNbLinks = Objets liés
+SchemasFieldsList = Champs du schéma
+SchemasAiPrompt = Prompt IA
+
+SchemasTypology = Typologie / Schéma
+SchemasTypologies = Typologies / Schémas
+SchemasTypologiesHelp = Associez une ou plusieurs typologies à cette fiche pour afficher leurs champs spécifiques.
+SchemasAttachOnCreateHelp = Sélectionnez les typologies à attacher dès la création.
+SchemasNoneLinked = Aucune typologie associée
+SchemaAttachBtn = Associer
+SchemaDetach = Dissocier ce schéma
+SchemaAttached = Typologie associée
+SchemaDetached = Typologie dissociée
+
+SchemasImportTitle = Importer un schéma JSON
+SchemasImportFile = Fichier JSON (.json)
+SchemasImportPasteJson = Ou coller le JSON du schéma
+SchemasUpdateExisting = Mettre à jour si le schéma existe déjà (même UUID)
+SchemasImportBtn = Importer le schéma
+SchemasImportRemoteUuid = Importer depuis le catalogue distant (UUID)
+SchemasImportRemoteBtn = Télécharger et importer
+SchemasRefreshBundled = Réimporter les schémas embarqués
+SchemasSeededCount = %s schéma(s) embarqué(s) importé(s) ou vérifié(s)
+SchemasDownloadJson = Télécharger le JSON
+
+SchemasImportSuccess = Schéma importé avec succès
+SchemasAlreadyImported = Ce schéma (UUID) est déjà installé
+SchemasInvalidJson = JSON invalide
+SchemasErrorMissingUuid = Le champ « uuid » est manquant ou invalide dans le JSON
+SchemasErrorMissingTitle = Le champ « title » est manquant dans le JSON
+SchemasErrorMissingFields = Le tableau « extrafields » est manquant dans le JSON
+SchemasErrorInvalidFieldName = Nom de champ invalide dans le JSON
+SchemaHasLinkedObjects = Suppression impossible : des objets sont encore liés à ce schéma
+DeleteSchema = Supprimer le schéma
+ConfirmDeleteSchema = Êtes-vous sûr de vouloir supprimer ce schéma et ses champs ?
+SchemasRemoteFetchFailed = Échec de téléchargement depuis le catalogue distant
+SchemasRemoteInvalidJson = Réponse JSON invalide du catalogue distant
+
+SchemasEnabledElements = Éléments Dolibarr activés pour les schémas
+SchemasCatalogUrl = URL de l'index du catalogue JSON
+SchemasDownloadUrl = Modèle d'URL de téléchargement (%s = UUID)
+ProductOrService = Produit ou Service
+
+ReadSchemas = Consulter les schémas et typologies
+CreateUpdateSchemas = Importer, modifier et associer des schémas
+DeleteSchemas = Supprimer des schémas

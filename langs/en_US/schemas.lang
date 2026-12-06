@@ -1,0 +1,62 @@
+# Language file - en_US - schemas
+CHARSET=UTF-8
+
+ModuleSchemasName = Schemas (Typologies)
+ModuleSchemasDesc = Dynamic object typologies and field schemas based on llx_schemas and llx_extrafields_schemas
+SchemasDescription = Dynamic field schemas and typologies for Dolibarr objects
+SchemasDescriptionLong = Manages standard JSON schemas (#38736 / schemas.cap-rel.fr) using llx_schemas, llx_extrafields_schemas and row-based storage without SQL column limits (llx_schemas_value).
+
+SchemasMenu = Schemas & typologies
+SchemasListTitle = Schemas and typologies list
+SchemasSetup = Schemas setup
+Schema = Schema
+SchemaUUID = UUID
+SchemaTechnicalName = Technical name
+SchemaKind = Kind / Type
+SchemasNbFields = Fields
+SchemasNbLinks = Linked objects
+SchemasFieldsList = Schema fields
+SchemasAiPrompt = AI prompt
+
+SchemasTypology = Typology / Schema
+SchemasTypologies = Typologies / Schemas
+SchemasTypologiesHelp = Attach one or more typologies to this record to display and edit their dedicated fields.
+SchemasAttachOnCreateHelp = Select typologies to attach on creation.
+SchemasNoneLinked = No typology attached
+SchemaAttachBtn = Attach
+SchemaDetach = Detach this schema
+SchemaAttached = Typology attached
+SchemaDetached = Typology detached
+
+SchemasImportTitle = Import a JSON schema
+SchemasImportFile = JSON file (.json)
+SchemasImportPasteJson = Or paste the schema JSON
+SchemasUpdateExisting = Update if the schema already exists (same UUID)
+SchemasImportBtn = Import schema
+SchemasImportRemoteUuid = Import from remote catalog (UUID)
+SchemasImportRemoteBtn = Download and import
+SchemasRefreshBundled = Re-import bundled schemas
+SchemasSeededCount = %s bundled schema(s) imported or verified
+SchemasDownloadJson = Download JSON
+
+SchemasImportSuccess = Schema imported successfully
+SchemasAlreadyImported = This schema (UUID) is already installed
+SchemasInvalidJson = Invalid JSON
+SchemasErrorMissingUuid = Missing or invalid "uuid" in schema JSON
+SchemasErrorMissingTitle = Missing "title" in schema JSON
+SchemasErrorMissingFields = Missing "extrafields" array in schema JSON
+SchemasErrorInvalidFieldName = Invalid field name in schema JSON
+SchemaHasLinkedObjects = Cannot delete: objects are still linked to this schema
+DeleteSchema = Delete schema
+ConfirmDeleteSchema = Are you sure you want to delete this schema and its fields?
+SchemasRemoteFetchFailed = Failed to fetch schema from remote catalog
+SchemasRemoteInvalidJson = Invalid JSON response from remote catalog
+
+SchemasEnabledElements = Dolibarr elements enabled for schemas
+SchemasCatalogUrl = Remote JSON catalog index URL
+SchemasDownloadUrl = Remote schema download URL pattern (%s = UUID)
+ProductOrService = Product or Service
+
+ReadSchemas = Read schemas and typologies
+CreateUpdateSchemas = Import, update and attach schemas
+DeleteSchemas = Delete schemas
