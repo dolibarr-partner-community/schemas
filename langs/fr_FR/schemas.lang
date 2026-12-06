@@ -20,13 +20,15 @@ SchemasAiPrompt = Prompt IA
 
 SchemasTypology = Typologie / Schéma
 SchemasTypologies = Typologies / Schémas
-SchemasTypologiesHelp = Associez une ou plusieurs typologies à cette fiche pour afficher leurs champs spécifiques.
+SchemasTypologiesHelp = Associez une ou plusieurs typologies à cette fiche ; chaque typologie s'ouvre dans son onglet dédié.
 SchemasAttachOnCreateHelp = Sélectionnez les typologies à attacher dès la création.
 SchemasNoneLinked = Aucune typologie associée
 SchemaAttachBtn = Associer
 SchemaDetach = Dissocier ce schéma
 SchemaAttached = Typologie associée
 SchemaDetached = Typologie dissociée
+SchemaViewDefinition = Voir la définition du schéma
+SchemaOpenTab = Ouvrir l'onglet du schéma
 
 SchemasImportTitle = Importer un schéma JSON
 SchemasImportFile = Fichier JSON (.json)

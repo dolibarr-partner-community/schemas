@@ -112,6 +112,9 @@ class ActionsSchemas extends CommonHookActions
                 if ($schema->fetch($schemaId) > 0 && $schema->linkToObject((string) $object->element, (int) $object->id) > 0) {
                     $langs->load('schemas@schemas');
                     setEventMessages($langs->trans('SchemaAttached'), []);
+                    $tabUrl = dol_buildpath('/schemas/object_schemas.php', 1) . '?element=' . urlencode((string) $object->element) . '&id=' . ((int) $object->id) . '&schema_id=' . ((int) $schemaId);
+                    header('Location: ' . $tabUrl);
+                    exit;
                 } elseif ($schema->error !== '') {
                     setEventMessages($schema->error, [], 'errors');
                 }
@@ -219,7 +222,7 @@ class ActionsSchemas extends CommonHookActions
             return 0;
         }
 
-        // 2. View mode: linked schemas badges + attach form
+        // 2. View mode: compact linked schemas badges (linking to their dedicated tabs) + attach form
         if ($action !== 'edit' && $action !== 'edit_extras' && $action !== 'edit_schema_extra') {
             $availableToAdd = [];
             foreach ($allSchemas as $sid => $sObj) {
@@ -234,9 +237,9 @@ class ActionsSchemas extends CommonHookActions
                 $out .= '<td' . (!empty($parameters['colspan']) ? $parameters['colspan'] : '') . '>';
                 if (!empty($linked)) {
                     foreach ($linked as $sid => $sObj) {
-                        $cardUrl = dol_buildpath('/schemas/schema_card.php', 1) . '?id=' . ((int) $sid);
+                        $tabUrl = dol_buildpath('/schemas/object_schemas.php', 1) . '?element=' . urlencode((string) $object->element) . '&id=' . ((int) $object->id) . '&schema_id=' . ((int) $sid);
                         $out    .= '<span class="badge badge-status4 marginrightonly">';
-                        $out    .= '<a href="' . $cardUrl . '" style="color:inherit;">' . dol_escape_htmltag($sObj->label) . '</a>';
+                        $out    .= '<a href="' . $tabUrl . '" title="' . dol_escape_htmltag($langs->trans('SchemaOpenTab')) . '" style="color:inherit;">' . dol_escape_htmltag($sObj->label) . '</a>';
                         if ($canWrite) {
                             $detachUrl = $_SERVER['PHP_SELF'] . '?id=' . ((int) $object->id) . '&action=schemas_detach&token=' . newToken() . '&schema_id=' . ((int) $sid);
                             $out .= ' <a href="' . $detachUrl . '" title="' . dol_escape_htmltag($langs->trans('SchemaDetach')) . '" style="color:inherit;margin-left:4px;">&times;</a>';
@@ -261,18 +264,77 @@ class ActionsSchemas extends CommonHookActions
             }
         }
 
-        // 3. Render fields of each linked schema
-        if (!empty($linked)) {
-            $valuesBySchema = SchemaValue::fetchForObject($this->db, (string) $object->element, (int) $object->id);
-            $editSchemaId   = GETPOSTINT('schema_id');
-            $editAttr       = GETPOST('attribute', 'aZ09');
+        $this->resprints .= $out;
 
-            foreach ($linked as $sid => $schema) {
-                $out .= $this->renderSchemaSection($schema, $object, $action, $valuesBySchema[$sid] ?? [], $canWrite, $editSchemaId, $editAttr, (string) ($parameters['colspan'] ?? ''));
+        return 0;
+    }
+
+    /**
+     * Inject one dedicated tab per linked schema into the object's Dolibarr tab header
+     *
+     * @param  array<string, mixed> $parameters Hook metadata (object, mode, head, filterorigmodule, type)
+     * @param  CommonObject|null    $object     Current Dolibarr object
+     * @param  string               $action     Current action
+     * @param  HookManager          $hookmanager Hook manager
+     * @return int                              0 on pass-through
+     */
+    public function completeTabsHead(array $parameters, &$object, &$action, $hookmanager): int
+    {
+        if (($parameters['mode'] ?? '') !== 'add') {
+            return 0;
+        }
+
+        $filter = (string) ($parameters['filterorigmodule'] ?? '');
+        if ($filter !== '' && $filter !== 'external') {
+            return 0;
+        }
+
+        if (!is_object($object) || empty($object->id) || !schemasIsObjectEnabled($object)) {
+            return 0;
+        }
+
+        $desc = schemasGetElementDescriptor((string) $object->element);
+        if ($desc === null || (string) ($parameters['type'] ?? '') !== $desc['tab_type']) {
+            return 0;
+        }
+
+        $linked = Schema::fetchForObject($this->db, (string) $object->element, (int) $object->id, true);
+        if (empty($linked)) {
+            return 0;
+        }
+
+        $existingKeys = [];
+        foreach ((array) ($parameters['head'] ?? []) as $tab) {
+            if (isset($tab[2])) {
+                $existingKeys[(string) $tab[2]] = true;
             }
         }
 
-        $this->resprints .= $out;
+        $valuesBySchema = SchemaValue::fetchForObject($this->db, (string) $object->element, (int) $object->id);
+
+        foreach ($linked as $sid => $schema) {
+            $tabKey = 'schema_' . ((int) $sid);
+            if (isset($existingKeys[$tabKey])) {
+                continue;
+            }
+
+            $progress = schemasCountProgress($schema, $valuesBySchema[$sid] ?? []);
+            $label    = dol_escape_htmltag($schema->label);
+            if ($progress['total'] > 0) {
+                $label .= '<span class="badge marginleftonlyshort">' . $progress['filled'] . '/' . $progress['total'] . '</span>';
+            }
+
+            $url = dol_buildpath('/schemas/object_schemas.php', 1)
+                . '?element=' . urlencode((string) $object->element)
+                . '&id=' . ((int) $object->id)
+                . '&schema_id=' . ((int) $sid);
+
+            $this->results[] = [
+                0 => $url,
+                1 => $label,
+                2 => $tabKey,
+            ];
+        }
 
         return 0;
     }
@@ -297,116 +359,6 @@ class ActionsSchemas extends CommonHookActions
             if ($kind === '' || in_array($kind, $elementKeys, true)) {
                 $out[$sid] = $schema;
             }
-        }
-
-        return $out;
-    }
-
-    /**
-     * Render all fields of one linked schema as Dolibarr table rows
-     *
-     * @param  Schema               $schema       Schema object
-     * @param  CommonObject         $object       Target Dolibarr object
-     * @param  string               $action       Current card action
-     * @param  array<string, mixed> $values       Stored values [field_name => value_text]
-     * @param  bool                 $canWrite     User edit permission
-     * @param  int                  $editSchemaId Schema id currently edited inline
-     * @param  string               $editAttr     Field name currently edited inline
-     * @param  string               $colspanAttr  Optional colspan attribute string
-     * @return string
-     */
-    private function renderSchemaSection(Schema $schema, $object, string $action, array $values, bool $canWrite, int $editSchemaId, string $editAttr, string $colspanAttr): string
-    {
-        global $form, $langs;
-
-        $objectKey = $schema->getExtraFieldsObjectKey();
-        $ef        = $schema->buildExtraFieldsObject($objectKey);
-        $labels    = $ef->attributes[$objectKey]['label'] ?? [];
-        if (empty($labels)) {
-            return '';
-        }
-
-        $prefix = 'schema_' . ((int) $schema->id) . '_options_';
-        $tmpObj = dol_clone($object, 1);
-        $tmpObj->table_element = $objectKey;
-        $tmpObj->array_options = [];
-        foreach ($values as $fname => $fval) {
-            $tmpObj->array_options['options_' . $fname] = $fval;
-        }
-
-        $out  = '<tr class="liste_titre">';
-        $out .= '<td colspan="2">';
-        $out .= '<span class="fas fa-cubes paddingright opacitymedium"></span>';
-        $out .= '<strong>' . dol_escape_htmltag($schema->label) . '</strong>';
-        if (!empty($schema->description)) {
-            $out .= ' <span class="opacitymedium small"> — ' . dol_escape_htmltag(dol_trunc($schema->description, 120)) . '</span>';
-        }
-        $out .= '</td>';
-        $out .= '</tr>';
-
-        foreach ($labels as $key => $labelKey) {
-            $enabled = (int) dol_eval((string) ($ef->attributes[$objectKey]['enabled'][$key] ?? '1'), 1, 1, '2');
-            $listVis = (int) dol_eval((string) ($ef->attributes[$objectKey]['list'][$key] ?? '1'), 1, 1, '2');
-            if ($enabled <= 0 || $listVis === 0 || abs($listVis) === 2) {
-                continue;
-            }
-
-            $langFile = (string) ($ef->attributes[$objectKey]['langfile'][$key] ?? '');
-            if ($langFile !== '') {
-                $langs->load($langFile);
-            }
-
-            $type  = (string) ($ef->attributes[$objectKey]['type'][$key] ?? 'varchar');
-            $value = $values[$key] ?? '';
-
-            if ($type === 'separate') {
-                $out .= '<tr class="liste_titre schemas-separator-row"><td colspan="2" class="opacitymedium"><strong>' . dol_escape_htmltag($langs->trans((string) $labelKey)) . '</strong></td></tr>';
-                continue;
-            }
-
-            $isEditingThisInline = ($action === 'edit_schema_extra' && $canWrite && $editSchemaId === (int) $schema->id && $editAttr === $key);
-            $isEditingFullCard   = ($action === 'edit' && $canWrite);
-            $alwaysEditable      = !empty($ef->attributes[$objectKey]['alwayseditable'][$key]);
-            $isDraft             = ((isset($object->statut) && (int) $object->statut === 0) || (isset($object->status) && (int) $object->status === 0));
-            $canEditField        = $canWrite && ($isDraft || $alwaysEditable) && empty($ef->attributes[$objectKey]['computed'][$key]);
-
-            $out .= '<tr class="oddeven">';
-            $out .= '<td><table class="nobordernopadding centpercent"><tr>';
-            $out .= '<td' . ($isEditingFullCard && !empty($ef->attributes[$objectKey]['required'][$key]) ? ' class="fieldrequired"' : '') . '>';
-            $labelText = $langs->trans((string) $labelKey);
-            $helpKey   = (string) ($ef->attributes[$objectKey]['help'][$key] ?? '');
-            if ($helpKey !== '') {
-                $out .= $form->textwithpicto($labelText, $langs->trans($helpKey));
-            } else {
-                $out .= $labelText;
-            }
-            $out .= '</td>';
-
-            if ($canEditField && !$isEditingFullCard && !$isEditingThisInline) {
-                $editUrl = $_SERVER['PHP_SELF'] . '?id=' . ((int) $object->id) . '&action=edit_schema_extra&token=' . newToken() . '&schema_id=' . ((int) $schema->id) . '&attribute=' . urlencode($key);
-                $out .= '<td class="right"><a class="reposition editfielda" href="' . $editUrl . '">' . img_edit() . '</a></td>';
-            }
-            $out .= '</tr></table></td>';
-
-            $out .= '<td class="valuefield wordbreakimp"' . ($colspanAttr !== '' ? ' ' . trim($colspanAttr) : '') . '>';
-            if ($isEditingFullCard) {
-                $postedVal = GETPOSTISSET($prefix . $key) ? GETPOST($prefix . $key, 'restricthtml') : $value;
-                $out .= $ef->showInputField($key, $postedVal, '', '', $prefix, '', $tmpObj, $objectKey);
-            } elseif ($isEditingThisInline) {
-                $out .= '<form enctype="multipart/form-data" action="' . $_SERVER['PHP_SELF'] . '?id=' . ((int) $object->id) . '" method="post" name="formschemaextra">';
-                $out .= '<input type="hidden" name="token" value="' . newToken() . '">';
-                $out .= '<input type="hidden" name="action" value="update_schema_extra">';
-                $out .= '<input type="hidden" name="schema_id" value="' . ((int) $schema->id) . '">';
-                $out .= '<input type="hidden" name="attribute" value="' . dol_escape_htmltag($key) . '">';
-                $out .= $ef->showInputField($key, $value, '', '', $prefix, '', $tmpObj, $objectKey);
-                $out .= '<input type="submit" class="button smallpaddingimp" value="' . dol_escape_htmltag($langs->trans('Modify')) . '">';
-                $out .= ' <input type="submit" class="button button-cancel smallpaddingimp" name="cancel" value="' . dol_escape_htmltag($langs->trans('Cancel')) . '">';
-                $out .= '</form>';
-            } else {
-                $out .= $ef->showOutputField($key, $value, '', $objectKey, null, $tmpObj);
-            }
-            $out .= '</td>';
-            $out .= '</tr>';
         }
 
         return $out;

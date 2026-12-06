@@ -20,13 +20,15 @@ SchemasAiPrompt = AI prompt
 
 SchemasTypology = Typology / Schema
 SchemasTypologies = Typologies / Schemas
-SchemasTypologiesHelp = Attach one or more typologies to this record to display and edit their dedicated fields.
+SchemasTypologiesHelp = Attach one or more typologies to this record; each typology opens in its own dedicated tab.
 SchemasAttachOnCreateHelp = Select typologies to attach on creation.
 SchemasNoneLinked = No typology attached
 SchemaAttachBtn = Attach
 SchemaDetach = Detach this schema
 SchemaAttached = Typology attached
 SchemaDetached = Typology detached
+SchemaViewDefinition = View schema definition
+SchemaOpenTab = Open schema tab
 
 SchemasImportTitle = Import a JSON schema
 SchemasImportFile = JSON file (.json)
