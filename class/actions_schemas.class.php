@@ -311,6 +311,7 @@ class ActionsSchemas extends CommonHookActions
         }
 
         $valuesBySchema = SchemaValue::fetchForObject($this->db, (string) $object->element, (int) $object->id);
+        $maxTabLen      = max(10, getDolGlobalInt('SCHEMAS_TAB_LABEL_MAXLEN', 20));
 
         foreach ($linked as $sid => $schema) {
             $tabKey = 'schema_' . ((int) $sid);
@@ -319,9 +320,10 @@ class ActionsSchemas extends CommonHookActions
             }
 
             $progress = schemasCountProgress($schema, $valuesBySchema[$sid] ?? []);
-            $label    = dol_escape_htmltag($schema->label);
+            $shortLbl = dol_trunc((string) $schema->label, $maxTabLen);
+            $label    = dol_escape_htmltag($shortLbl);
             if ($progress['total'] > 0) {
-                $label .= '<span class="badge marginleftonlyshort">' . $progress['filled'] . '/' . $progress['total'] . '</span>';
+                $label .= '<span class="badge marginleftonlyshort" title="' . dol_escape_htmltag((string) $schema->label) . '">' . $progress['filled'] . '/' . $progress['total'] . '</span>';
             }
 
             $url = dol_buildpath('/schemas/object_schemas.php', 1)
